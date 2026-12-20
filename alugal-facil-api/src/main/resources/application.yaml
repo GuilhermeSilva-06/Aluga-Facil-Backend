@@ -12,11 +12,8 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
 
-        api:
-          security:
-            token:
-              secret: my-secret-key-from-video
+api:
+  security:
+    token:
+      secret: my-secret-key-from-video
