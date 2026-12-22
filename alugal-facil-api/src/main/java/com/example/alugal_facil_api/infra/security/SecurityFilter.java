@@ -17,23 +17,45 @@ import java.io.IOException;
 import java.util.Collections;
 
 @Component
-public class SecurityFilter extends OncePerRequestFilter {
+public class    SecurityFilter extends OncePerRequestFilter {
     @Autowired
     TokenService tokenService;
     @Autowired
     UserRepository userRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+
         var token = this.recoverToken(request);
+
+        // Se não houver token, continua a requisição
+        if (token == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         var login = tokenService.validateToken(token);
 
-        if(login != null){
-            User user = userRepository.findByEmail(login).orElseThrow(() -> new RuntimeException("Usuario Não Encontrado"));
-            var authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"));
-            var authentication = new UsernamePasswordAuthenticationToken(user, null, authorities);
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+        if (login != null) {
+            User user = userRepository.findByEmail(login)
+                    .orElseThrow(() ->
+                            new RuntimeException("Usuario Não Encontrado"));
+
+            var authorities = Collections.singletonList(
+                    new SimpleGrantedAuthority("ROLE_USER"));
+
+            var authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            user, null, authorities);
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
         }
+
         filterChain.doFilter(request, response);
     }
 
